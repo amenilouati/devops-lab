@@ -1,0 +1,52 @@
+stages:
+  - test
+  - build
+  - push
+
+variables:
+  DOCKER_HOST: tcp://docker:2376
+  DOCKER_TLS_CERTDIR: "/certs"
+  DOCKER_TLS_VERIFY: "1"
+  DOCKER_CERT_PATH: "$DOCKER_TLS_CERTDIR/client"
+
+# STAGE 1: Test FastAPI
+test_api:
+  stage: test
+  image: python:3.12-slim
+
+  script:
+    - pip install --no-cache-dir -r app/requirements.txt
+    - python -m pytest -v app/test_main.py
+
+# STAGE 2: Build Docker image
+build_image:
+  stage: build
+  image: docker:27.5.1-cli
+
+  services:
+    - name: docker:27.5.1-dind
+      alias: docker
+
+  script:
+    - docker info
+    - docker build -f app/Dockerfile -t "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA" ./app
+    - echo "Docker image built successfully"
+
+# STAGE 3: Push image to GitLab Registry
+push_image:
+  stage: push
+  image: docker:27.5.1-cli
+
+  services:
+    - name: docker:27.5.1-dind
+      alias: docker
+
+  script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login "$CI_REGISTRY" -u "$CI_REGISTRY_USER" --password-stdin
+    - docker push "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"
+    - |
+      if [ "$CI_COMMIT_BRANCH" = "$CI_DEFAULT_BRANCH" ]; then
+        docker tag "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA" "$CI_REGISTRY_IMAGE:latest"
+        docker push "$CI_REGISTRY_IMAGE:latest"
+      fi
+    - echo "Image published successfully"
