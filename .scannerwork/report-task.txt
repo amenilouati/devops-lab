@@ -1,6 +1,0 @@
-projectKey=devops-lab
-serverUrl=http://localhost:9000
-serverVersion=26.9.0.129388
-dashboardUrl=http://localhost:9000/dashboard?id=devops-lab
-ceTaskId=0c2e67b3-775c-4b70-8c77-7c210b58778f
-ceTaskUrl=http://localhost:9000/api/ce/task?id=0c2e67b3-775c-4b70-8c77-7c210b58778f
