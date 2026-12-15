@@ -1,0 +1,16 @@
+﻿apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: devops-api-route
+  namespace: devops-demo
+spec:
+  parentRefs:
+    - name: devops-gateway
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: devops-api
+          port: 8000

@@ -1,8 +1,10 @@
+
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: devops-api
   namespace: devops-demo
+
 spec:
   replicas: 2
 
@@ -16,10 +18,30 @@ spec:
         app: devops-api
 
     spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+
       containers:
         - name: devops-api
-          image: devops-platform-api:1.0
+          image: devops-platform-api:1.1
           imagePullPolicy: IfNotPresent
+
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+
+          env:
+            - name: PYTHONDONTWRITEBYTECODE
+              value: "1"
+            - name: PYTHONUNBUFFERED
+              value: "1"
 
           ports:
             - containerPort: 8000
@@ -45,3 +67,11 @@ spec:
               port: 8000
             initialDelaySeconds: 10
             periodSeconds: 15
+
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+
+      volumes:
+        - name: tmp
+          emptyDir: {}
