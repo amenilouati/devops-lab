@@ -46,3 +46,16 @@ jobs:
 
       - name: Terraform Validate
         run: terraform validate
+
+      - name: Check Environment Configurations
+        shell: bash
+        run: |
+          for env in development testing production; do
+            file="environments/${env}.tfvars"
+
+            echo "Checking ${file}..."
+
+            test -f "$file"
+            grep -Eq "^environment[[:space:]]*=[[:space:]]*\"${env}\"$" "$file"
+            grep -Eq '^namespace_name[[:space:]]*=[[:space:]]*".+"' "$file"
+          done
