@@ -3,7 +3,7 @@ module "terraform_demo" {
   source = "./modules/namespace"
 
   namespace_name = var.namespace_name
-  environment    = "development"
+  environment    = var.environment
 }
 
 module "additional" {
@@ -11,10 +11,10 @@ module "additional" {
   for_each = var.additional_namespaces
 
   namespace_name = each.value
-  environment    = "development"
+  environment    = var.environment
 }
 
-# Preserve the existing Terraform state addresses
+# Preserve existing Terraform state addresses
 
 moved {
   from = kubernetes_namespace.terraform_demo
