@@ -13,3 +13,10 @@ __pycache__/
 
 # SonarQube
 .scannerwork/
+
+# Terraform
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
