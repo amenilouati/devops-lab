@@ -16,6 +16,8 @@ spec:
     metadata:
       labels:
         app: devops-api
+      annotations:
+        gitops-test: "2026-12-22"
 
     spec:
       securityContext:
